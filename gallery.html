@@ -1,0 +1,577 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Creative Image Gallery</title>
+
+<style>
+/* ---------- General Styling ---------- */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f5f6fa;
+    color: #222;
+}
+
+/* ---------- Navbar ---------- */
+.navbar {
+    background: #171923;
+    color: white;
+    padding: 20px 8%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo {
+    font-size: 24px;
+    font-weight: bold;
+    color: #8b9cff;
+}
+
+.navbar span {
+    color: #ddd;
+    font-size: 14px;
+}
+
+/* ---------- Header ---------- */
+.header {
+    text-align: center;
+    padding: 55px 15px 30px;
+}
+
+.header h1 {
+    font-size: 38px;
+    margin-bottom: 12px;
+}
+
+.header p {
+    color: #666;
+    font-size: 16px;
+}
+
+/* ---------- Filter Buttons ---------- */
+.filters {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 15px;
+}
+
+.filter-btn {
+    border: none;
+    padding: 11px 22px;
+    border-radius: 25px;
+    background: white;
+    color: #333;
+    cursor: pointer;
+    font-size: 14px;
+    transition: 0.3s;
+}
+
+.filter-btn:hover,
+.filter-btn.active {
+    background: #5965e8;
+    color: white;
+}
+
+/* ---------- Gallery Grid ---------- */
+.gallery {
+    max-width: 1200px;
+    margin: 30px auto 60px;
+    padding: 0 20px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+}
+
+.gallery-item {
+    position: relative;
+    height: 260px;
+    overflow: hidden;
+    border-radius: 14px;
+    cursor: pointer;
+    background: #ddd;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+}
+
+.gallery-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s;
+}
+
+.gallery-item:hover img {
+    transform: scale(1.1);
+}
+
+.image-info {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    padding: 25px 15px 15px;
+    color: white;
+    background: linear-gradient(transparent, rgba(0,0,0,0.8));
+    opacity: 0;
+    transition: 0.3s;
+}
+
+.gallery-item:hover .image-info {
+    opacity: 1;
+}
+
+.image-info h3 {
+    font-size: 18px;
+    margin-bottom: 5px;
+}
+
+.image-info p {
+    font-size: 13px;
+}
+
+/* ---------- Lightbox ---------- */
+.lightbox {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    inset: 0;
+    background: rgba(0,0,0,0.95);
+    justify-content: center;
+    align-items: center;
+    padding: 60px 70px;
+}
+
+.lightbox.show {
+    display: flex;
+}
+
+.lightbox-content {
+    text-align: center;
+    max-width: 900px;
+    width: 100%;
+}
+
+.lightbox img {
+    max-width: 100%;
+    max-height: 75vh;
+    object-fit: contain;
+    border-radius: 8px;
+}
+
+.caption {
+    color: white;
+    margin-top: 15px;
+    font-size: 17px;
+}
+
+.counter {
+    color: #ccc;
+    margin-top: 8px;
+    font-size: 14px;
+}
+
+/* ---------- Lightbox Controls ---------- */
+.close,
+.prev,
+.next {
+    position: absolute;
+    border: none;
+    color: white;
+    background: rgba(255,255,255,0.15);
+    cursor: pointer;
+    border-radius: 50%;
+    transition: 0.3s;
+}
+
+.close:hover,
+.prev:hover,
+.next:hover {
+    background: #5965e8;
+}
+
+.close {
+    top: 20px;
+    right: 30px;
+    width: 45px;
+    height: 45px;
+    font-size: 28px;
+}
+
+.prev, .next {
+    top: 50%;
+    transform: translateY(-50%);
+    width: 50px;
+    height: 50px;
+    font-size: 30px;
+}
+
+.prev {
+    left: 20px;
+}
+
+.next {
+    right: 20px;
+}
+
+/* ---------- Footer ---------- */
+footer {
+    text-align: center;
+    padding: 22px;
+    background: #171923;
+    color: #ddd;
+    font-size: 14px;
+}
+
+/* ---------- Responsive Design ---------- */
+@media (max-width: 850px) {
+    .gallery {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 550px) {
+    .gallery {
+        grid-template-columns: 1fr;
+    }
+
+    .gallery-item {
+        height: 250px;
+    }
+
+    .header h1 {
+        font-size: 28px;
+    }
+
+    .navbar {
+        padding: 18px 5%;
+    }
+
+    .navbar span {
+        font-size: 12px;
+    }
+
+    .lightbox {
+        padding: 55px 50px;
+    }
+
+    .prev {
+        left: 5px;
+    }
+
+    .next {
+        right: 5px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- Navbar -->
+<nav class="navbar">
+    <div class="logo">PhotoGallery</div>
+    <span>Explore the World</span>
+</nav>
+
+<!-- Header -->
+<section class="header">
+    <h1>Creative Image Gallery</h1>
+    <p>Explore beautiful moments through our photography collection.</p>
+</section>
+
+<!-- Category Filters -->
+<div class="filters">
+    <button class="filter-btn active" data-filter="all">All</button>
+    <button class="filter-btn" data-filter="nature">Nature</button>
+    <button class="filter-btn" data-filter="city">City</button>
+    <button class="filter-btn" data-filter="animals">Animals</button>
+    <button class="filter-btn" data-filter="travel">Travel</button>
+</div>
+
+<!-- Image Gallery -->
+<section class="gallery" id="gallery">
+
+    <div class="gallery-item" data-category="nature"
+         data-title="Beautiful Mountains">
+        <img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=900"
+             alt="Beautiful mountains">
+        <div class="image-info">
+            <h3>Beautiful Mountains</h3>
+            <p>Nature Collection</p>
+        </div>
+    </div>
+
+    <div class="gallery-item" data-category="city"
+         data-title="City Architecture">
+        <img src="https://images.unsplash.com/photo-1519501025264-65ba15a82390?w=900"
+             alt="City architecture">
+        <div class="image-info">
+            <h3>City Architecture</h3>
+            <p>City Collection</p>
+        </div>
+    </div>
+
+    <div class="gallery-item" data-category="animals"
+         data-title="Wildlife Beauty">
+        <img src="https://images.unsplash.com/photo-1549366021-9f761d450615?w=900"
+             alt="Wildlife">
+        <div class="image-info">
+            <h3>Wildlife Beauty</h3>
+            <p>Animals Collection</p>
+        </div>
+    </div>
+
+    <div class="gallery-item" data-category="travel"
+         data-title="Beautiful Beach">
+        <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=900"
+             alt="Beautiful beach">
+        <div class="image-info">
+            <h3>Beautiful Beach</h3>
+            <p>Travel Collection</p>
+        </div>
+    </div>
+
+    <div class="gallery-item" data-category="nature"
+         data-title="Green Forest">
+        <img src="https://images.unsplash.com/photo-1448375240586-882707db888b?w=900"
+             alt="Green forest">
+        <div class="image-info">
+            <h3>Green Forest</h3>
+            <p>Nature Collection</p>
+        </div>
+    </div>
+
+    <div class="gallery-item" data-category="city"
+         data-title="Modern Buildings">
+        <img src="https://images.unsplash.com/photo-1480714378408-67cf0d13bc1b?w=900"
+             alt="Modern buildings">
+        <div class="image-info">
+            <h3>Modern Buildings</h3>
+            <p>City Collection</p>
+        </div>
+    </div>
+
+    <div class="gallery-item" data-category="animals"
+         data-title="Beautiful Deer">
+        <img src="https://images.unsplash.com/photo-1484406566174-9da000fda645?w=900"
+             alt="Beautiful deer">
+        <div class="image-info">
+            <h3>Beautiful Deer</h3>
+            <p>Animals Collection</p>
+        </div>
+    </div>
+
+    <div class="gallery-item" data-category="travel"
+         data-title="Mountain Adventure">
+        <img src="https://images.unsplash.com/photo-1464278533981-50106e6176b1?w=900"
+             alt="Mountain adventure">
+        <div class="image-info">
+            <h3>Mountain Adventure</h3>
+            <p>Travel Collection</p>
+        </div>
+    </div>
+
+    <div class="gallery-item" data-category="nature"
+         data-title="Beautiful Waterfall">
+        <img src="https://images.unsplash.com/photo-1432405972618-c60b0225b8f9?w=900"
+             alt="Beautiful waterfall">
+        <div class="image-info">
+            <h3>Beautiful Waterfall</h3>
+            <p>Nature Collection</p>
+        </div>
+    </div>
+
+</section>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox">
+
+    <button class="close" id="closeBtn"
+            aria-label="Close viewer">&times;</button>
+
+    <button class="prev" id="prevBtn"
+            aria-label="Previous image">&#10094;</button>
+
+    <div class="lightbox-content">
+        <img id="lightboxImg" src="" alt="">
+        <div class="caption" id="caption"></div>
+        <div class="counter" id="counter"></div>
+    </div>
+
+    <button class="next" id="nextBtn"
+            aria-label="Next image">&#10095;</button>
+
+</div>
+
+<!-- Footer -->
+<footer>
+    <p>© 2026 PhotoGallery | Created for CodeAlpha Internship</p>
+</footer>
+
+<script>
+
+// ---------- Select HTML Elements ----------
+const galleryItems = document.querySelectorAll(".gallery-item");
+const filterButtons = document.querySelectorAll(".filter-btn");
+
+const lightbox = document.getElementById("lightbox");
+const lightboxImg = document.getElementById("lightboxImg");
+const caption = document.getElementById("caption");
+const counter = document.getElementById("counter");
+
+const closeBtn = document.getElementById("closeBtn");
+const prevBtn = document.getElementById("prevBtn");
+const nextBtn = document.getElementById("nextBtn");
+
+// ---------- Store Current Images ----------
+let visibleImages = [];
+let currentIndex = 0;
+
+// ---------- Update Visible Images ----------
+function updateImages() {
+    visibleImages = Array.from(galleryItems)
+        .filter(item => item.style.display !== "none");
+}
+
+// ---------- Open Lightbox ----------
+function openLightbox(index) {
+    updateImages();
+
+    currentIndex = index;
+    showImage();
+
+    lightbox.classList.add("show");
+    document.body.style.overflow = "hidden";
+}
+
+// ---------- Display Image ----------
+function showImage() {
+    const selectedItem = visibleImages[currentIndex];
+
+    if (!selectedItem) return;
+
+    const img = selectedItem.querySelector("img");
+
+    lightboxImg.src = img.src;
+    lightboxImg.alt = img.alt;
+    caption.textContent = selectedItem.dataset.title;
+
+    counter.textContent =
+        `Image ${currentIndex + 1} of ${visibleImages.length}`;
+}
+
+// ---------- Next Image ----------
+function nextImage() {
+    currentIndex =
+        (currentIndex + 1) % visibleImages.length;
+
+    showImage();
+}
+
+// ---------- Previous Image ----------
+function prevImage() {
+    currentIndex =
+        (currentIndex - 1 + visibleImages.length)
+        % visibleImages.length;
+
+    showImage();
+}
+
+// ---------- Close Lightbox ----------
+function closeLightbox() {
+    lightbox.classList.remove("show");
+    document.body.style.overflow = "";
+    lightboxImg.src = "";
+}
+
+// ---------- Gallery Click Events ----------
+galleryItems.forEach(item => {
+    item.addEventListener("click", () => {
+        updateImages();
+
+        const index = visibleImages.indexOf(item);
+
+        if (index !== -1) {
+            openLightbox(index);
+        }
+    });
+});
+
+// ---------- Filter Images ----------
+filterButtons.forEach(button => {
+    button.addEventListener("click", () => {
+
+        // Remove active class
+        filterButtons.forEach(btn =>
+            btn.classList.remove("active")
+        );
+
+        button.classList.add("active");
+
+        const filter = button.dataset.filter;
+
+        galleryItems.forEach(item => {
+
+            if (
+                filter === "all" ||
+                item.dataset.category === filter
+            ) {
+                item.style.display = "block";
+            } else {
+                item.style.display = "none";
+            }
+
+        });
+
+        updateImages();
+    });
+});
+
+// ---------- Navigation Buttons ----------
+nextBtn.addEventListener("click", nextImage);
+prevBtn.addEventListener("click", prevImage);
+closeBtn.addEventListener("click", closeLightbox);
+
+// ---------- Close by Clicking Outside ----------
+lightbox.addEventListener("click", event => {
+    if (event.target === lightbox) {
+        closeLightbox();
+    }
+});
+
+// ---------- Keyboard Controls ----------
+document.addEventListener("keydown", event => {
+
+    if (!lightbox.classList.contains("show")) return;
+
+    if (event.key === "ArrowRight") {
+        nextImage();
+    }
+
+    if (event.key === "ArrowLeft") {
+        prevImage();
+    }
+
+    if (event.key === "Escape") {
+        closeLightbox();
+    }
+
+});
+
+// Initial Setup
+updateImages();
+
+</script>
+
+</body>
+</html>
